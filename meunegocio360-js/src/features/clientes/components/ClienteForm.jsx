@@ -136,13 +136,13 @@ export default function ClienteForm({ cliente, onSave, onReload, submitting = fa
 
   if (isAccessDenied) {
     return (
-      <main className="container py-4">
+      <div className="container py-4">
         <h1>Acesso negado</h1>
         <p>Você não tem permissão para alterar clientes.</p>
         <Link to="/" className="btn btn-primary">
           Voltar para o início
         </Link>
-      </main>
+      </div>
     );
   }
 

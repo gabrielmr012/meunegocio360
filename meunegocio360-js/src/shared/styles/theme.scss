@@ -240,6 +240,57 @@ $theme-colors: map-merge(
   min-height: 6rem;
 }
 
+.app-navbar > .container {
+  display: flex;
+  align-items: center;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: $zindex-fixed + 10;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: $body-bg;
+  color: $body-color;
+  border: 1px solid $border-color;
+  border-radius: $border-radius;
+  min-height: 2.75rem;
+}
+
+.app-footer {
+  border-top: 1px solid $border-color;
+}
+
+.app-footer .btn-link {
+  color: $body-color;
+  text-decoration: underline;
+  min-height: 2.75rem;
+}
+
+.app-company-name {
+  max-width: 16rem;
+  margin-right: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-account-toggle,
+.app-logout,
+.app-nav-link {
+  min-height: 2.75rem;
+}
+
+.app-account-toggle {
+  min-width: 2.75rem;
+}
+
+.app-account-menu {
+  min-width: 18rem;
+  border-color: $border-color;
+}
+
 .app-brand-image {
   width: auto;
   max-width: 13rem;
@@ -283,6 +334,25 @@ $theme-colors: map-merge(
 .app-nav-link.active {
   font-weight: 600;
   text-decoration-thickness: 2px;
+  position: relative;
+}
+
+.app-nav-link.active::after {
+  content: '';
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0;
+  left: 0.5rem;
+  height: 3px;
+  background: $body-color;
+}
+
+.app-mobile-account {
+  padding: 0.5rem 0 1rem;
+}
+
+.app-mobile-account .app-logout {
+  min-height: 2.75rem;
 }
 
 .app-navbar-search {

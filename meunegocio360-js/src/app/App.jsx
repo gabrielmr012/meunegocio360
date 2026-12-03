@@ -69,13 +69,13 @@ export default function App() {
                   path="/"
                   element={
                     <RequireAuth>
-                      <RequireEmpresa>
-                        <AppLayout>
+                      <AppLayout>
+                        <RequireEmpresa>
                           <Suspense fallback={<LoadingSpinner text="Carregando…" />}>
                             <HomePage />
                           </Suspense>
-                        </AppLayout>
-                      </RequireEmpresa>
+                        </RequireEmpresa>
+                      </AppLayout>
                     </RequireAuth>
                   }
                 />
@@ -84,9 +84,11 @@ export default function App() {
                   element={
                     <RequireAuth>
                       <RequireRole allowed={[PERFIS.ADMIN]}>
-                        <Suspense fallback={<LoadingSpinner text="Carregando…" />}>
-                          <EmpresaCadastroPage />
-                        </Suspense>
+                        <AppLayout>
+                          <Suspense fallback={<LoadingSpinner text="Carregando…" />}>
+                            <EmpresaCadastroPage />
+                          </Suspense>
+                        </AppLayout>
                       </RequireRole>
                     </RequireAuth>
                   }
@@ -95,13 +97,13 @@ export default function App() {
                   path="/empresa"
                   element={
                     <RequireAuth>
-                      <RequireEmpresa>
-                        <AppLayout>
+                      <AppLayout>
+                        <RequireEmpresa>
                           <Suspense fallback={<LoadingSpinner text="Carregando…" />}>
                             <EmpresaPage />
                           </Suspense>
-                        </AppLayout>
-                      </RequireEmpresa>
+                        </RequireEmpresa>
+                      </AppLayout>
                     </RequireAuth>
                   }
                 />
@@ -109,15 +111,17 @@ export default function App() {
                   path="/clientes"
                   element={
                     <RequireAuth>
-                      <RequireEmpresa>
-                        <RequireRole allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_COMERCIAL]}>
-                          <AppLayout>
+                      <AppLayout>
+                        <RequireEmpresa>
+                          <RequireRole
+                            allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_COMERCIAL]}
+                          >
                             <Suspense fallback={<LoadingSpinner text="Carregando…" />}>
                               <ClientesListPage />
                             </Suspense>
-                          </AppLayout>
-                        </RequireRole>
-                      </RequireEmpresa>
+                          </RequireRole>
+                        </RequireEmpresa>
+                      </AppLayout>
                     </RequireAuth>
                   }
                 />
@@ -125,15 +129,17 @@ export default function App() {
                   path="/clientes/novo"
                   element={
                     <RequireAuth>
-                      <RequireEmpresa>
-                        <RequireRole allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_COMERCIAL]}>
-                          <AppLayout>
+                      <AppLayout>
+                        <RequireEmpresa>
+                          <RequireRole
+                            allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_COMERCIAL]}
+                          >
                             <Suspense fallback={<LoadingSpinner text="Carregando…" />}>
                               <ClienteFormPage />
                             </Suspense>
-                          </AppLayout>
-                        </RequireRole>
-                      </RequireEmpresa>
+                          </RequireRole>
+                        </RequireEmpresa>
+                      </AppLayout>
                     </RequireAuth>
                   }
                 />
@@ -141,15 +147,17 @@ export default function App() {
                   path="/clientes/:id"
                   element={
                     <RequireAuth>
-                      <RequireEmpresa>
-                        <RequireRole allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_COMERCIAL]}>
-                          <AppLayout>
+                      <AppLayout>
+                        <RequireEmpresa>
+                          <RequireRole
+                            allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_COMERCIAL]}
+                          >
                             <Suspense fallback={<LoadingSpinner text="Carregando…" />}>
                               <ClienteFormPage />
                             </Suspense>
-                          </AppLayout>
-                        </RequireRole>
-                      </RequireEmpresa>
+                          </RequireRole>
+                        </RequireEmpresa>
+                      </AppLayout>
                     </RequireAuth>
                   }
                 />
@@ -158,17 +166,17 @@ export default function App() {
                     path="/dev/cliente-select"
                     element={
                       <RequireAuth>
-                        <RequireEmpresa>
-                          <RequireRole
-                            allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_COMERCIAL]}
-                          >
-                            <AppLayout>
+                        <AppLayout>
+                          <RequireEmpresa>
+                            <RequireRole
+                              allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_COMERCIAL]}
+                            >
                               <Suspense fallback={<LoadingSpinner text="Carregando…" />}>
                                 <ClienteSelectDevPage />
                               </Suspense>
-                            </AppLayout>
-                          </RequireRole>
-                        </RequireEmpresa>
+                            </RequireRole>
+                          </RequireEmpresa>
+                        </AppLayout>
                       </RequireAuth>
                     }
                   />
@@ -176,9 +184,13 @@ export default function App() {
                 <Route
                   path="*"
                   element={
-                    <Suspense fallback={<LoadingSpinner text="Carregando…" />}>
-                      <NotFoundPage />
-                    </Suspense>
+                    <RequireAuth>
+                      <AppLayout>
+                        <Suspense fallback={<LoadingSpinner text="Carregando…" />}>
+                          <NotFoundPage />
+                        </Suspense>
+                      </AppLayout>
+                    </RequireAuth>
                   }
                 />
               </Routes>

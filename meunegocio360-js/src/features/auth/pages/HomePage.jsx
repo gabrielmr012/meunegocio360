@@ -29,13 +29,11 @@ export default function HomePage() {
           {notice}
         </Alert>
       )}
-      <main>
-        <h1 className="fs-2 mb-3">Olá, {usuario?.nome || 'Usuário'}!</h1>
-        <p className="text-secondary mb-4">
-          Você está autenticado como <strong>{usuario?.email}</strong>. Use o menu para
-          acessar os dados da sua empresa.
-        </p>
-      </main>
+      <h1 className="fs-2 mb-3">Olá, {usuario?.nome || 'Usuário'}!</h1>
+      <p className="text-secondary mb-4">
+        Você está autenticado como <strong>{usuario?.email}</strong>. Use o menu para
+        acessar os dados da sua empresa.
+      </p>
     </div>
   );
 }

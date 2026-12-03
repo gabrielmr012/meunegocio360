@@ -28,14 +28,14 @@ export default function RequireEmpresa({ children }) {
     }
 
     return (
-      <main className="container min-vh-100 d-flex align-items-center justify-content-center px-3 text-center">
+      <div className="container d-flex align-items-center justify-content-center px-3 py-5 text-center">
         <div>
           <h1 className="fs-2">Aguardando o cadastro da empresa</h1>
           <p className="text-secondary">
             Fale com o administrador para concluir o cadastro da empresa.
           </p>
         </div>
-      </main>
+      </div>
     );
   }
 
