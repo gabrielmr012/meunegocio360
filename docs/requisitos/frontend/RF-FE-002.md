@@ -3,7 +3,8 @@
 > **Branch:** `feat/rf-fe-002-empresa`  
 > **Funcionalidade:** F02 — Cadastro de Empresa e Parâmetros Básicos  
 > **Dependências:** [RF-FE-001](./RF-FE-001.md) (sessão) e [RF-BE-002](../backend/RF-BE-002.md) (contrato de `/api/v1/empresa`). O frontend é desenvolvido contra o backend em execução local.  
-> **Consumido por:** [RF-FE-003](./RF-FE-003.md), [RF-FE-004](./RF-FE-004.md) e [RF-FE-005](./RF-FE-005.md), que reutilizam o layout, as guardas e os componentes introduzidos aqui.
+> **Consumido por:** [RF-FE-003](./RF-FE-003.md), [RF-FE-004](./RF-FE-004.md) e [RF-FE-005](./RF-FE-005.md), que reutilizam o layout, as guardas e os componentes introduzidos aqui.  
+> **Refinado por:** [RF-FE-006](./RF-FE-006.md), que detalha o menu de navegação e o rodapé e prevalece sobre este documento nesses pontos.
 
 ## História de usuário
 
@@ -43,7 +44,7 @@ Cada RF seguinte acrescenta o seu item ao menu; até lá, o menu mostra apenas *
 
 | Rota | Acesso | Descrição |
 | --- | --- | --- |
-| `/empresa/cadastro` | `ADMIN`, somente sem empresa ativa | Formulário do primeiro cadastro, com o título "Cadastre sua empresa", e lista paginada de empresas inativas com ação para reativar. Com empresa ativa, redireciona para `/empresa`. |
+| `/empresa/cadastro` | `ADMIN`, somente sem empresa ativa | Formulário do primeiro cadastro, com o título "Cadastre sua empresa". Com empresa ativa, redireciona para `/empresa`. |
 | `/empresa` | Autenticado | Exibe os dados da empresa ativa. `ADMIN` vê o botão **Editar**, o formulário em modo de edição e as ações **Inativar**/**Reativar**. Os demais perfis veem os dados somente em leitura. |
 | `/` e demais rotas protegidas | Autenticado **com empresa ativa** (`RequireEmpresa`) | Dentro do `AppLayout`. |
 
@@ -53,7 +54,6 @@ Cada RF seguinte acrescenta o seu item ao menu; até lá, o menu mostra apenas *
 2. `RequireEmpresa` envolve as rotas de negócio. Estado `ausente`: `ADMIN` é redirecionado para `/empresa/cadastro`; os demais perfis veem a página "Aguardando o cadastro da empresa" (com orientação para falar com o administrador), sem acesso às telas de negócio. Estado `erro`: tela com **Tentar novamente**, como na restauração de sessão.
 3. `RequireRole` recebe a lista de perfis permitidos. Perfil sem permissão vê uma página "Acesso negado" (`403`) com link para o início, sem revelar dados.
 4. Nenhuma tela protegida é renderizada antes de a sessão e a empresa serem resolvidas (sem *flash* de conteúdo).
-5. Em `/empresa/cadastro`, um `ADMIN` consulta `GET /empresa/inativas` paginado. A lista é obtida novamente ao abrir a rota após recarregar a página. Reativar uma empresa envia `PATCH /empresa/{id}/situacao` com `ativa: true` e a versão recebida, atualiza o contexto da empresa e navega para `/`.
 
 ## Formulário da empresa
 
@@ -86,6 +86,8 @@ CNPJ e telefone são enviados **somente com dígitos** (RNF-FE-28). O campo `ver
 
 O nome fantasia (ou a razão social, se não houver) aparece na barra de navegação para todos os usuários, ao lado do nome do usuário e do botão **Sair**.
 
+Quando não houver empresa ativa, o ADMIN pode consultar as empresas inativas em `/empresa/cadastro` por `GET /api/v1/empresa/inativas` (paginado, contrato adicional de RF-BE-002) e reativar a escolhida. A barra usa o logotipo branco sobre fundo Preto da paleta, mantendo a barra Laranja e os links em Preto; no mobile, a marca fica entre o menu hambúrguer e o ícone visual de pesquisa, que não executa busca nesta fase.
+
 ## Critérios de aceite
 
 ```gherkin
@@ -94,13 +96,6 @@ Cenário: Administrador sem empresa cadastrada é levado ao primeiro cadastro
   Quando um ADMIN entra no sistema
   Então é redirecionado para "/empresa/cadastro" com o título "Cadastre sua empresa"
   E não consegue abrir "/", "/clientes" ou outras telas de negócio por URL
-
-Cenário: Reativar empresa inativa após recarregar a página
-  Dado que existem empresas inativas e nenhuma empresa ativa
-  Quando um ADMIN abre "/empresa/cadastro" após recarregar a página
-  Então vê as empresas inativas em uma lista paginada
-  E pode reativar uma delas sem cadastrá-la novamente
-  E após a reativação é levado ao início com o contexto da empresa restaurado
 
 Cenário: Operador sem empresa cadastrada
   Dado que não existe empresa ativa
@@ -149,6 +144,12 @@ Cenário: Inativação com confirmação
   E ao cancelar nada muda
   E ao confirmar a empresa fica inativa e as telas de negócio são bloqueadas pelas guardas
 
+Cenário: Reativação de empresa inativa após recarregar
+  Dado que não existe empresa ativa e há uma empresa inativa
+  Quando um ADMIN abre "/empresa/cadastro" após recarregar a página
+  Então a empresa inativa aparece na lista paginada
+  E ao clicar em Reativar, a empresa fica ativa e sou levado a "/empresa"
+
 Cenário: Acesso negado por perfil
   Dado um usuário sem permissão para uma rota
   Quando abre a URL diretamente
@@ -157,6 +158,12 @@ Cenário: Acesso negado por perfil
 Cenário: Menu por perfil
   Dado um OPERADOR_COMERCIAL
   Então o menu mostra Início e Empresa e não mostra itens exclusivos de outros perfis
+
+Cenário: Marca e navegação responsivas
+  Quando acesso a aplicação em tela grande
+  Então a logo branca aparece à esquerda dos itens do menu em uma área de fundo Preto
+  E em tela móvel fica centralizada entre o menu hambúrguer e o ícone visual de pesquisa
+  E a barra permanece Laranja e os links Pretos
 
 Cenário: Acessibilidade e teclado
   Então todos os campos têm rótulo visível, erros são anunciados por role="alert" e o foco vai ao primeiro campo inválido

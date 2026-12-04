@@ -3,6 +3,7 @@ package br.com.meunegocio360.core.shared.exception;
 import br.com.meunegocio360.core.auth.application.AuthService.AccountLockedException;
 import br.com.meunegocio360.core.auth.application.AuthService.InvalidCredentialsException;
 import br.com.meunegocio360.core.auth.application.AuthService.InvalidRefreshTokenException;
+import br.com.meunegocio360.core.catalogo.application.CatalogoService;
 import br.com.meunegocio360.core.cliente.application.ClienteService;
 import br.com.meunegocio360.core.empresa.application.EmpresaService;
 import java.net.URI;
@@ -303,6 +304,149 @@ public class GlobalExceptionHandler {
             "O cliente foi alterado por outra operação.",
             request,
             "VERSION_CONFLICT");
+    return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+  }
+
+  @ExceptionHandler(CatalogoService.ValidationException.class)
+  public ResponseEntity<ProblemDetail> handleCatalogValidation(
+      CatalogoService.ValidationException ex, WebRequest request) {
+    ProblemDetail problem =
+        createProblem(
+            HttpStatus.BAD_REQUEST,
+            "https://meunegocio360.com.br/problemas/validacao",
+            "Dados inválidos",
+            "Um ou mais campos são inválidos.",
+            request,
+            "VALIDATION_ERROR");
+    problem.setProperty("errors", List.of(new FieldErrorBean(ex.getField(), ex.getMessage())));
+    return ResponseEntity.badRequest().body(problem);
+  }
+
+  @ExceptionHandler(CatalogoService.CategoriaNameDuplicateException.class)
+  public ResponseEntity<ProblemDetail> handleCategoryNameDuplicate(
+      CatalogoService.CategoriaNameDuplicateException ex, WebRequest request) {
+    return catalogConflict(
+        "nome-categoria-duplicado", "Nome de categoria já cadastrado",
+        "Já existe uma categoria com este nome nesta empresa.", "CATEGORY_NAME_DUPLICATE", request);
+  }
+
+  @ExceptionHandler(CatalogoService.ItemCodeDuplicateException.class)
+  public ResponseEntity<ProblemDetail> handleItemCodeDuplicate(
+      CatalogoService.ItemCodeDuplicateException ex, WebRequest request) {
+    return catalogConflict(
+        "codigo-item-duplicado", "Código de item já cadastrado",
+        "Já existe um item com este código nesta empresa.", "ITEM_CODE_DUPLICATE", request);
+  }
+
+  @ExceptionHandler(CatalogoService.CategoriaNotFoundException.class)
+  public ResponseEntity<ProblemDetail> handleCategoryNotFound(
+      CatalogoService.CategoriaNotFoundException ex, WebRequest request) {
+    ProblemDetail problem =
+        createProblem(
+            HttpStatus.NOT_FOUND,
+            "https://meunegocio360.com.br/problemas/categoria-nao-encontrada",
+            "Categoria não encontrada",
+            "A categoria não existe na empresa ativa.",
+            request,
+            "CATEGORY_NOT_FOUND");
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
+  }
+
+  @ExceptionHandler(CatalogoService.ItemNotFoundException.class)
+  public ResponseEntity<ProblemDetail> handleItemNotFound(
+      CatalogoService.ItemNotFoundException ex, WebRequest request) {
+    ProblemDetail problem =
+        createProblem(
+            HttpStatus.NOT_FOUND,
+            "https://meunegocio360.com.br/problemas/item-nao-encontrado",
+            "Item não encontrado",
+            "O item não existe na empresa ativa.",
+            request,
+            "ITEM_NOT_FOUND");
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
+  }
+
+  @ExceptionHandler(CatalogoService.CategoriaInvalidException.class)
+  public ResponseEntity<ProblemDetail> handleCategoryInvalid(
+      CatalogoService.CategoriaInvalidException ex, WebRequest request) {
+    ProblemDetail problem =
+        createProblem(
+            HttpStatus.UNPROCESSABLE_ENTITY,
+            "https://meunegocio360.com.br/problemas/categoria-invalida",
+            "Categoria inválida",
+            "A categoria não existe na empresa ativa ou está inativa.",
+            request,
+            "CATEGORY_INVALID");
+    return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(problem);
+  }
+
+  @ExceptionHandler(CatalogoService.ItemTypeImmutableException.class)
+  public ResponseEntity<ProblemDetail> handleItemTypeImmutable(
+      CatalogoService.ItemTypeImmutableException ex, WebRequest request) {
+    ProblemDetail problem =
+        createProblem(
+            HttpStatus.UNPROCESSABLE_ENTITY,
+            "https://meunegocio360.com.br/problemas/tipo-item-imutavel",
+            "Tipo do item imutável",
+            "O tipo PRODUTO ou SERVICO não pode ser alterado.",
+            request,
+            "ITEM_TYPE_IMMUTABLE");
+    return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(problem);
+  }
+
+  @ExceptionHandler(CatalogoService.CategoriaInUseException.class)
+  public ResponseEntity<ProblemDetail> handleCategoryInUse(
+      CatalogoService.CategoriaInUseException ex, WebRequest request) {
+    ProblemDetail problem =
+        createProblem(
+            HttpStatus.UNPROCESSABLE_ENTITY,
+            "https://meunegocio360.com.br/problemas/categoria-em-uso",
+            "Categoria em uso",
+            "A categoria possui itens vinculados e não pode ser excluída.",
+            request,
+            "CATEGORY_IN_USE");
+    problem.setProperty("detail", "A categoria possui " + ex.getQuantidade() + " item(ns) vinculado(s).");
+    return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(problem);
+  }
+
+  @ExceptionHandler(CatalogoService.ItemHasHistoryException.class)
+  public ResponseEntity<ProblemDetail> handleItemHasHistory(
+      CatalogoService.ItemHasHistoryException ex, WebRequest request) {
+    ProblemDetail problem =
+        createProblem(
+            HttpStatus.UNPROCESSABLE_ENTITY,
+            "https://meunegocio360.com.br/problemas/item-com-historico",
+            "Item com histórico",
+            "O item possui vendas ou compras vinculadas e não pode ser excluído.",
+            request,
+            "ITEM_HAS_HISTORY");
+    return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(problem);
+  }
+
+  @ExceptionHandler(CatalogoService.VersionConflictException.class)
+  public ResponseEntity<ProblemDetail> handleCatalogVersionConflict(
+      CatalogoService.VersionConflictException ex, WebRequest request) {
+    ProblemDetail problem =
+        createProblem(
+            HttpStatus.CONFLICT,
+            "https://meunegocio360.com.br/problemas/versao-desatualizada",
+            "Versão desatualizada",
+            "O registro foi alterado por outra operação.",
+            request,
+            "VERSION_CONFLICT");
+    return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+  }
+
+  private ResponseEntity<ProblemDetail> catalogConflict(
+      String slug, String title, String detail, String code, WebRequest request) {
+    ProblemDetail problem =
+        createProblem(
+            HttpStatus.CONFLICT,
+            "https://meunegocio360.com.br/problemas/" + slug,
+            title,
+            detail,
+            request,
+            code);
     return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
   }
 

@@ -22,8 +22,8 @@ interface ClienteJpaRepository extends JpaRepository<Cliente, UUID> {
           where c.empresaId = :empresaId
             and (:ativo is null or c.ativo = :ativo)
             and (
-              :nomeQuery is null
-              or c.nomeBusca like concat('%', :nomeQuery, '%')
+              (:nomeQuery = '' and :documentoQuery = '')
+              or (:nomeQuery <> '' and c.nomeBusca like concat('%', :nomeQuery, '%'))
               or (:documentoQuery <> '' and c.documento like concat('%', :documentoQuery, '%'))
             )
           """,
@@ -33,8 +33,8 @@ interface ClienteJpaRepository extends JpaRepository<Cliente, UUID> {
           where c.empresaId = :empresaId
             and (:ativo is null or c.ativo = :ativo)
             and (
-              :nomeQuery is null
-              or c.nomeBusca like concat('%', :nomeQuery, '%')
+              (:nomeQuery = '' and :documentoQuery = '')
+              or (:nomeQuery <> '' and c.nomeBusca like concat('%', :nomeQuery, '%'))
               or (:documentoQuery <> '' and c.documento like concat('%', :documentoQuery, '%'))
             )
           """)

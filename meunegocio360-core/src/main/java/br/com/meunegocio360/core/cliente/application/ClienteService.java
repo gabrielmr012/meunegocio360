@@ -83,7 +83,7 @@ public class ClienteService {
     String documentoQuery = DocumentoValidator.somenteDigitos(busca);
     String nomeQuery =
         busca == null
-            ? null
+            ? ""
             : Normalizer.normalize(busca, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}+", "")
                 .toLowerCase(Locale.ROOT);

@@ -242,23 +242,7 @@ Os requisitos de implantação estão em [RNF-100 a RNF-105](./docs/requisitos-g
 
 ### 7.1 Backend no Render
 
-O Render não executa Java nativamente: o backend é implantado como **Docker**. Crie o arquivo `meunegocio360-core/Dockerfile`:
-
-```dockerfile
-FROM eclipse-temurin:17-jdk AS build
-WORKDIR /app
-COPY .mvn .mvn
-COPY mvnw pom.xml ./
-RUN chmod +x mvnw && ./mvnw -q dependency:go-offline
-COPY src src
-RUN ./mvnw -q package -DskipTests
-
-FROM eclipse-temurin:17-jre
-WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
-USER 1001
-ENTRYPOINT ["java", "-jar", "app.jar"]
-```
+O Render não executa Java nativamente: o backend é implantado como **Docker**. O arquivo [`meunegocio360-core/Dockerfile`](./meunegocio360-core/Dockerfile) compila o backend com Maven Wrapper em uma etapa de build e executa o JAR em uma imagem Java 17 enxuta.
 
 No painel do Render, crie um **Web Service** com *Language* `Docker`, *Root Directory* `meunegocio360-core` e *Health Check Path* `/actuator/health`. O Render informa a porta pela variável `PORT` (a aplicação deve usá-la, [RNF-101](./docs/requisitos-gerais.md#311-implantação)). Em *Environment*, configure as mesmas variáveis do [`.env.example`](./.env.example), com estes valores específicos de produção:
 
@@ -414,6 +398,20 @@ Esperado: `200 OK` e incremento de `versao`. Depois envie `PATCH {{baseUrl}}/api
 
 **OPERADOR_FINANCEIRO — acesso negado:** envie `GET {{baseUrl}}/api/v1/clientes`. Esperado: `403 Forbidden`, `Content-Type: application/problem+json` e `code: ACCESS_DENIED`.
 
+## Implementação — RF-BE-005
+
+Implementado o catálogo de produtos e serviços conforme [`RF-BE-005`](./docs/requisitos/backend/RF-BE-005.md) e as regras gerais:
+
+- Criadas as tabelas `categoria` e `item_catalogo` pela migration PostgreSQL `V6`, com vínculo à empresa ativa, unicidade por empresa, isolamento por empresa, índices de busca e coluna `estoque_minimo` protegida pela API (RN-01, RN-07 e RNF-096).
+- Implementados os endpoints de categorias e itens em `/api/v1/categorias` e `/api/v1/itens-catalogo`, com cadastro, consulta, edição completa, situação, exclusão e listagem paginada (RN-02 a RN-10).
+- Implementados filtros combinados de tipo, categoria e situação, busca sem distinguir caixa/acentos, ordenação permitida e paginação limitada a 100 registros (RN-08 e RN-10).
+- Validado preço como `BigDecimal` recebido e exibido como string, com não negatividade, até duas casas e limite máximo (RN-03 e RNF-033).
+- Implementadas unidades padrão `UN` para produtos e `H` para serviços, categoria opcional e categoria obrigatoriamente ativa na associação (RN-04 e RN-05).
+- Implementados conflitos de nome/código, imutabilidade de tipo, categoria em uso, item com histórico, controle otimista de versão e erros `application/problem+json` (RN-02, RN-06, RN-09 e RNF-BE-28).
+- Criada a interface `VerificadorVinculoItem` como ponto de extensão; sem implementações nesta fase, a exclusão permanece livre até existir uma implementação real ou simulada de vendas/compras.
+- Restringidos todos os endpoints a `ADMIN` e `OPERADOR_COMERCIAL`; `OPERADOR_FINANCEIRO` recebe `403 ACCESS_DENIED` (matriz de autorização).
+- Nenhum DTO recebe ou devolve `estoqueMinimo`; o campo permanece exclusivo do banco nesta fase.
+
 ## Implementação — RF-FE-002
 
 O frontend implementa o cadastro inicial, a consulta e edição da empresa, além do layout e das guardas descritas em [`RF-FE-002`](./docs/requisitos/frontend/RF-FE-002.md), respeitando as regras gerais em [`GERAIS.md`](./docs/requisitos/GERAIS.md) e a identidade visual/acessibilidade de [`RNF-FE.md`](./docs/requisitos/frontend/RNF-FE.md):
@@ -446,3 +444,21 @@ A gestão de clientes segue [`RF-FE-003`](./docs/requisitos/frontend/RF-FE-003.m
 3. **OPERADOR_COMERCIAL e OPERADOR_FINANCEIRO — ações, seletor e autorização:** inative e reative um cliente com confirmação; teste a exclusão sem vínculos e simule `CUSTOMER_HAS_HISTORY` para validar a mensagem e o botão “Inativar cliente”. Em `/dev/cliente-select`, busque e selecione um cliente ativo por mouse e teclado. Confirme que o perfil financeiro não vê “Clientes” e recebe “Acesso negado” ao abrir `/clientes`.
 
 O caso `CUSTOMER_HAS_HISTORY` pode ser exercitado com resposta simulada até que vendas e ordens de serviço forneçam vínculos reais.
+
+## Implementação — RF-FE-006
+
+A navegação global segue [`RF-FE-006`](./docs/requisitos/frontend/RF-FE-006.md), [RF-FE-001](./docs/requisitos/frontend/RF-FE-001.md), [RF-FE-002](./docs/requisitos/frontend/RF-FE-002.md), as regras gerais em [`GERAIS.md`](./docs/requisitos/GERAIS.md) e os requisitos de acessibilidade, tema e responsividade de [`RNF-FE.md`](./docs/requisitos/frontend/RNF-FE.md):
+
+- Criada a configuração central `navigationItems` em `src/app/navigation.js`, com os perfis vindos de `ACCESS_PROFILES` e `PERFIS`. O `AppLayout` filtra os itens por perfil e estado da empresa, sem duplicar regras de menu no componente (RF-FE-006; RNF-FE-01 e RNF-FE-16).
+- Reestruturada a barra para desktop e móvel com React Bootstrap: marca, navegação por perfil, item ativo em negrito com barra preta de 3 px, nome da empresa truncado, dropdown da conta e painel recolhido sem `Dropdown` aninhado (RF-FE-006; RNF-FE-07 a RNF-FE-09 e RNF-060).
+- Implementados hambúrguer controlado por estado, fechamento em mudança de rota, clique fora e `Esc`, redefinição em largura desktop, conta móvel com Sair e prevenção de logout duplicado (RF-FE-006; RNF-FE-23 e RNF-FE-25).
+- Criados skip link, único `main#conteudo-principal` com `tabIndex="-1"`, marcos semânticos e foco/rolagem ao trocar apenas o `pathname`; mudanças de query string não alteram foco ou posição (RF-FE-006; RNF-FE-23, RNF-FE-24 e RNF-FE-27).
+- Criado `AppFooter` em `shared/ui`, com identidade estática, ano dinâmico, botão "Voltar ao topo", foco na marca, sticky footer e integração à tela de login (RF-FE-006; RNF-FE-01, RNF-FE-26 e RNF-061).
+- Removidos marcos `main` internos das páginas já envolvidas pelo layout e ajustada a tela de login para ocupar apenas o espaço restante da janela, evitando rodapé oculto ou marcos duplicados (RNF-FE-24).
+- No tema Bootstrap foram concentrados tamanho dos alvos, cor `footer`, foco visível, barra ativa, truncamento da empresa e ajustes responsivos; não foram adicionadas bibliotecas nem recursos externos (RF-FE-006; RNF-FE-08, RNF-FE-26, RNF-025 e RNF-015).
+
+### Testes manuais no navegador — RF-FE-006
+
+1. **Perfil e conta:** autentique como `OPERADOR_FINANCEIRO` com empresa ativa em 1280 px e confirme a ordem Início, Fornecedores, Empresa, sem Clientes ou Catálogo. Abra o menu da conta pelo nome acessível "Menu da conta de {nome}", confira nome completo, perfil e empresa e confirme que `Esc` fecha e devolve o foco ao botão.
+2. **Responsividade e teclado:** em 360 px, confirme hambúrguer à esquerda, marca centralizada e ícone de pesquisa apenas visual. Abra o menu, confira `aria-expanded="true"`, itens por perfil, empresa, nome, perfil e Sair em largura total. Selecione um item, pressione `Esc` e depois amplie a janela para 1280 px; o painel deve fechar sem ficar preso.
+3. **Foco, rodapé e query string:** navegue de `/` para `/clientes`, confirme foco no conteúdo principal, `aria-current="page"` em Clientes e título "Clientes | MeuNegócio360". Altere somente busca/filtros na URL e confirme que foco e rolagem permanecem. Em uma página curta, confirme rodapé colado ao fim da janela; em uma longa, após o fim do conteúdo use "Voltar ao topo" e confirme foco na marca e suporte a `prefers-reduced-motion`.
