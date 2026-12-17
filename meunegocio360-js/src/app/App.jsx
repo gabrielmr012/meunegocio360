@@ -13,6 +13,8 @@ import RequireRole from '../shared/ui/RequireRole.jsx';
 import AppLayout from '../features/empresa/components/AppLayout.jsx';
 import { PERFIS } from '../shared/lib/perfis.js';
 import { clientePageLoaders } from '../features/clientes/routes.js';
+import { fornecedorPageLoaders } from '../features/fornecedores/routes.js';
+import { catalogoPageLoaders } from '../features/catalogo/routes.js';
 
 // Lazy loading das páginas (RNF-FE-05)
 const LoginPage = lazy(() =>
@@ -29,6 +31,13 @@ const EmpresaPage = lazy(empresaPageLoaders.empresa);
 const ClientesListPage = lazy(clientePageLoaders.list);
 const ClienteFormPage = lazy(clientePageLoaders.form);
 const ClienteSelectDevPage = lazy(clientePageLoaders.selectorDev);
+const FornecedoresListPage = lazy(fornecedorPageLoaders.list);
+const FornecedorFormPage = lazy(fornecedorPageLoaders.form);
+const FornecedorSelectDevPage = lazy(fornecedorPageLoaders.selectorDev);
+const CatalogoListPage = lazy(catalogoPageLoaders.list);
+const CatalogoFormPage = lazy(catalogoPageLoaders.form);
+const CategoriasPage = lazy(catalogoPageLoaders.categorias);
+const ItemCatalogoSelectDevPage = lazy(catalogoPageLoaders.selectorDev);
 
 function AuthGate({ children }) {
   const { status, sessionError, retryRestore } = useAuth();
@@ -178,6 +187,124 @@ export default function App() {
                           </RequireEmpresa>
                         </AppLayout>
                       </RequireAuth>
+                    }
+                  />
+                )}
+                <Route
+                  path="/fornecedores"
+                  element={
+                    <RequireAuth>
+                      <AppLayout>
+                        <RequireEmpresa>
+                          <RequireRole allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_FINANCEIRO]}>
+                            <Suspense fallback={<LoadingSpinner text="Carregando…" />}>
+                              <FornecedoresListPage />
+                            </Suspense>
+                          </RequireRole>
+                        </RequireEmpresa>
+                      </AppLayout>
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/fornecedores/novo"
+                  element={
+                    <RequireAuth>
+                      <AppLayout>
+                        <RequireEmpresa>
+                          <RequireRole allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_FINANCEIRO]}>
+                            <Suspense fallback={<LoadingSpinner text="Carregando…" />}>
+                              <FornecedorFormPage />
+                            </Suspense>
+                          </RequireRole>
+                        </RequireEmpresa>
+                      </AppLayout>
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/fornecedores/:id"
+                  element={
+                    <RequireAuth>
+                      <AppLayout>
+                        <RequireEmpresa>
+                          <RequireRole allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_FINANCEIRO]}>
+                            <Suspense fallback={<LoadingSpinner text="Carregando…" />}>
+                              <FornecedorFormPage />
+                            </Suspense>
+                          </RequireRole>
+                        </RequireEmpresa>
+                      </AppLayout>
+                    </RequireAuth>
+                  }
+                />
+                {import.meta.env.DEV && (
+                  <Route
+                    path="/dev/fornecedor-select"
+                    element={
+                      <RequireAuth>
+                        <AppLayout>
+                          <RequireEmpresa>
+                            <RequireRole allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_FINANCEIRO]}>
+                              <Suspense fallback={<LoadingSpinner text="Carregando…" />}>
+                                <FornecedorSelectDevPage />
+                              </Suspense>
+                            </RequireRole>
+                          </RequireEmpresa>
+                        </AppLayout>
+                      </RequireAuth>
+                    }
+                  />
+                )}
+                <Route
+                  path="/catalogo"
+                  element={
+                    <RequireAuth><AppLayout><RequireEmpresa>
+                      <RequireRole allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_COMERCIAL]}>
+                        <Suspense fallback={<LoadingSpinner text="Carregando…" />}><CatalogoListPage /></Suspense>
+                      </RequireRole>
+                    </RequireEmpresa></AppLayout></RequireAuth>
+                  }
+                />
+                <Route
+                  path="/catalogo/novo"
+                  element={
+                    <RequireAuth><AppLayout><RequireEmpresa>
+                      <RequireRole allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_COMERCIAL]}>
+                        <Suspense fallback={<LoadingSpinner text="Carregando…" />}><CatalogoFormPage /></Suspense>
+                      </RequireRole>
+                    </RequireEmpresa></AppLayout></RequireAuth>
+                  }
+                />
+                <Route
+                  path="/catalogo/categorias"
+                  element={
+                    <RequireAuth><AppLayout><RequireEmpresa>
+                      <RequireRole allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_COMERCIAL]}>
+                        <Suspense fallback={<LoadingSpinner text="Carregando…" />}><CategoriasPage /></Suspense>
+                      </RequireRole>
+                    </RequireEmpresa></AppLayout></RequireAuth>
+                  }
+                />
+                <Route
+                  path="/catalogo/:id"
+                  element={
+                    <RequireAuth><AppLayout><RequireEmpresa>
+                      <RequireRole allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_COMERCIAL]}>
+                        <Suspense fallback={<LoadingSpinner text="Carregando…" />}><CatalogoFormPage /></Suspense>
+                      </RequireRole>
+                    </RequireEmpresa></AppLayout></RequireAuth>
+                  }
+                />
+                {import.meta.env.DEV && (
+                  <Route
+                    path="/dev/item-select"
+                    element={
+                      <RequireAuth><AppLayout><RequireEmpresa>
+                        <RequireRole allowed={[PERFIS.ADMIN, PERFIS.OPERADOR_COMERCIAL]}>
+                          <Suspense fallback={<LoadingSpinner text="Carregando…" />}><ItemCatalogoSelectDevPage /></Suspense>
+                        </RequireRole>
+                      </RequireEmpresa></AppLayout></RequireAuth>
                     }
                   />
                 )}

@@ -6,6 +6,7 @@ import br.com.meunegocio360.core.auth.application.AuthService.InvalidRefreshToke
 import br.com.meunegocio360.core.catalogo.application.CatalogoService;
 import br.com.meunegocio360.core.cliente.application.ClienteService;
 import br.com.meunegocio360.core.empresa.application.EmpresaService;
+import br.com.meunegocio360.core.fornecedor.application.FornecedorService;
 import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
@@ -432,6 +433,78 @@ public class GlobalExceptionHandler {
             "https://meunegocio360.com.br/problemas/versao-desatualizada",
             "Versão desatualizada",
             "O registro foi alterado por outra operação.",
+            request,
+            "VERSION_CONFLICT");
+    return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+  }
+
+  @ExceptionHandler(FornecedorService.ValidationException.class)
+  public ResponseEntity<ProblemDetail> handleSupplierValidation(
+      FornecedorService.ValidationException ex, WebRequest request) {
+    ProblemDetail problem =
+        createProblem(
+            HttpStatus.BAD_REQUEST,
+            "https://meunegocio360.com.br/problemas/validacao",
+            "Dados inválidos",
+            "Um ou mais campos são inválidos.",
+            request,
+            "VALIDATION_ERROR");
+    problem.setProperty("errors", List.of(new FieldErrorBean(ex.getField(), ex.getMessage())));
+    return ResponseEntity.badRequest().body(problem);
+  }
+
+  @ExceptionHandler(FornecedorService.SupplierDocumentDuplicateException.class)
+  public ResponseEntity<ProblemDetail> handleSupplierDocumentDuplicate(
+      FornecedorService.SupplierDocumentDuplicateException ex, WebRequest request) {
+    ProblemDetail problem =
+        createProblem(
+            HttpStatus.CONFLICT,
+            "https://meunegocio360.com.br/problemas/documento-fornecedor-duplicado",
+            "Documento já cadastrado",
+            "Já existe um fornecedor com este documento nesta empresa; ele pode estar inativo.",
+            request,
+            "SUPPLIER_DOCUMENT_DUPLICATE");
+    return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+  }
+
+  @ExceptionHandler(FornecedorService.SupplierNotFoundException.class)
+  public ResponseEntity<ProblemDetail> handleSupplierNotFound(
+      FornecedorService.SupplierNotFoundException ex, WebRequest request) {
+    ProblemDetail problem =
+        createProblem(
+            HttpStatus.NOT_FOUND,
+            "https://meunegocio360.com.br/problemas/fornecedor-nao-encontrado",
+            "Fornecedor não encontrado",
+            "O fornecedor não existe na empresa ativa.",
+            request,
+            "SUPPLIER_NOT_FOUND");
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
+  }
+
+  @ExceptionHandler(FornecedorService.SupplierHasHistoryException.class)
+  public ResponseEntity<ProblemDetail> handleSupplierHasHistory(
+      FornecedorService.SupplierHasHistoryException ex, WebRequest request) {
+    ProblemDetail problem =
+        createProblem(
+            HttpStatus.UNPROCESSABLE_ENTITY,
+            "https://meunegocio360.com.br/problemas/fornecedor-com-historico",
+            "Fornecedor com histórico",
+            "O fornecedor possui pedidos de compra ou contas a pagar vinculados e não pode ser excluído. "
+                + "Inative o fornecedor.",
+            request,
+            "SUPPLIER_HAS_HISTORY");
+    return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(problem);
+  }
+
+  @ExceptionHandler(FornecedorService.VersionConflictException.class)
+  public ResponseEntity<ProblemDetail> handleSupplierVersionConflict(
+      FornecedorService.VersionConflictException ex, WebRequest request) {
+    ProblemDetail problem =
+        createProblem(
+            HttpStatus.CONFLICT,
+            "https://meunegocio360.com.br/problemas/versao-desatualizada",
+            "Versão desatualizada",
+            "O fornecedor foi alterado por outra operação.",
             request,
             "VERSION_CONFLICT");
     return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);

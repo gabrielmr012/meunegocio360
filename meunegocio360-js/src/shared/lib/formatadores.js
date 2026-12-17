@@ -71,3 +71,27 @@ export function cnpjValido(cnpj) {
   );
   return Number(digitos[13]) === segundo;
 }
+
+export function aplicarMascaraMoeda(valor = '') {
+  const digitos = String(valor).replace(/\D/g, '').slice(0, 12);
+  if (!digitos) return '';
+  const inteiro = digitos.slice(0, -2).replace(/^0+(?=\d)/, '') || '0';
+  const centavos = digitos.slice(-2).padStart(2, '0');
+  return `${inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${centavos}`;
+}
+
+export function moedaParaDecimal(valor = '') {
+  const texto = String(valor).replace(/[^\d,-]/g, '').replace(/\./g, '').replace(',', '.');
+  if (!texto) return '';
+  return texto;
+}
+
+export function formatarMoedaDecimal(valor = '') {
+  const texto = String(valor).replace(',', '.');
+  const numero = Number(texto);
+  if (!Number.isFinite(numero)) return 'R$ 0,00';
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  }).format(numero);
+}
